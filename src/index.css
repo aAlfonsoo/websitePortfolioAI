@@ -62,9 +62,23 @@ button:not(:disabled):active {
   transition-duration: 80ms;
 }
 
+.mascot-button:not(:disabled):active,
+.message-cat:not(:disabled):active {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  transform: none !important;
+}
+
 .is-light button:not(:disabled):active {
   background-color: #e5dcc2 !important;
   border-color: #8b816c !important;
+}
+
+.is-light .mascot-button:not(:disabled):active,
+.is-light .message-cat:not(:disabled):active {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  transform: none !important;
 }
 
 .portfolio-app {
@@ -85,6 +99,51 @@ button:not(:disabled):active {
   transition:
     color 220ms ease,
     background 220ms ease;
+}
+
+.mascot-button--booting {
+  animation: cat-walk-in 2.05s cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+.mascot-button--yawn .mascot {
+  animation: cat-yawn 1.3s ease-in-out both;
+}
+
+.is-initializing .topbar,
+.is-initializing .welcome h2,
+.is-initializing .welcome__hint,
+.is-initializing .composer-area {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.inline-boot {
+  position: absolute;
+  top: 126px;
+  left: 50%;
+  width: min(250px, 75%);
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.52rem;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.inline-boot__track {
+  height: 2px;
+  margin-bottom: 7px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.inline-boot__track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--text);
+  transform-origin: left;
+  transition: transform 160ms steps(3, end);
 }
 
 .portfolio-app.is-light,
@@ -215,6 +274,7 @@ textarea:focus-visible {
 }
 
 .welcome {
+  position: relative;
   width: 100%;
   transform: none;
   text-align: center;
@@ -234,6 +294,14 @@ textarea:focus-visible {
   font: 700 clamp(0.88rem, 1.6vw, 1.05rem) / 1.06 'Space Mono', monospace;
   text-align: left;
   transform-origin: 50% 100%;
+  animation: none;
+}
+
+.mascot-button:not(.mascot-button--booting) .mascot {
+  animation: none;
+}
+
+.mascot-button:not(.mascot-button--booting):hover .mascot {
   animation: none;
 }
 
@@ -257,7 +325,44 @@ textarea:focus-visible {
 }
 
 .mascot-button:hover .mascot {
-  color: var(--muted);
+  color: var(--text);
+}
+
+.mascot-button:hover,
+.mascot-button:focus,
+.mascot-button:focus-visible,
+.mascot-button:active,
+.message-cat,
+.message-cat:hover,
+.message-cat:focus,
+.message-cat:focus-visible,
+.message-cat:active {
+  color: var(--text) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascot-button:hover,
+.mascot-button:focus,
+.mascot-button:focus-visible,
+.mascot-button:active,
+.message-cat:hover,
+.message-cat:focus,
+.message-cat:focus-visible,
+.message-cat:active {
+  transform: none !important;
+}
+
+.mascot-button--booting {
+  animation: cat-walk-in 1.55s cubic-bezier(0.2, 0.9, 0.25, 1) both !important;
+  transform-origin: center;
+}
+
+.mascot,
+.message-cat pre {
+  color: var(--text) !important;
 }
 
 .mascot__spark {
@@ -288,6 +393,10 @@ textarea:focus-visible {
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
+}
+
+.inline-boot {
+  top: 104px;
 }
 
 .welcome__hint {
@@ -559,6 +668,10 @@ textarea:focus-visible {
   animation: message-in 240ms ease-out both;
 }
 
+.message--assistant {
+  animation: none;
+}
+
 .message__avatar {
   width: 48px;
   height: 48px;
@@ -589,16 +702,8 @@ textarea:focus-visible {
   font: 700 0.42rem/0.9 'Space Mono', monospace;
 }
 
-.message-cat--happy {
-  animation: mascot-happy 420ms ease-in-out 2;
-}
-
-.message-cat--curious {
-  animation: mascot-curious 900ms ease-in-out infinite;
-}
-
 .message-cat--thinking {
-  animation: mascot-curious 650ms ease-in-out infinite;
+  animation: message-cat-think 900ms ease-in-out infinite;
 }
 
 .message-cat--talking {
@@ -640,6 +745,17 @@ textarea:focus-visible {
   color: var(--text);
   background: var(--panel-soft);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.message--user .message__avatar {
+  font-size: 0.68rem;
+}
+
+.is-dark .message--user p {
+  background: #171717;
+  box-shadow:
+    inset 0 0 0 1px #444,
+    0 8px 24px rgba(255, 255, 255, 0.025);
 }
 
 .message--assistant .message__avatar {
@@ -924,6 +1040,32 @@ textarea:focus-visible {
     text-align: left;
   }
 
+  .is-initializing .welcome {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .is-initializing .mascot-button {
+    display: block;
+    margin: 0 auto 5px;
+  }
+
+  .is-initializing .mascot__name {
+    display: block;
+    margin: 0 0 8px;
+    text-align: center;
+  }
+
+  .is-initializing .inline-boot {
+    position: static;
+    top: auto;
+    left: auto;
+    width: min(250px, 70vw);
+    margin: 12px auto 0;
+    transform: none;
+  }
+
   .mascot-button {
     grid-row: 1 / 4;
     margin: 0;
@@ -1023,6 +1165,34 @@ textarea:focus-visible {
   .message__avatar {
     width: 38px;
     height: 38px;
+  }
+}
+
+@media (orientation: landscape) {
+  .is-initializing .welcome {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .is-initializing .mascot-button {
+    display: block;
+    margin: 0 auto 5px;
+  }
+
+  .is-initializing .mascot__name {
+    display: block;
+    margin: 0 0 8px;
+    text-align: center;
+  }
+
+  .is-initializing .inline-boot {
+    position: static;
+    top: auto;
+    left: auto;
+    width: min(250px, 70vw);
+    margin: 12px auto 0;
+    transform: none;
   }
 }
 
@@ -1185,6 +1355,55 @@ textarea:focus-visible {
   }
   50% {
     transform: translateY(-2px);
+  }
+}
+
+@keyframes message-cat-think {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  50% {
+    transform: translateX(1px) rotate(1deg);
+  }
+}
+
+@keyframes cat-walk-in {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-50vw + 20px));
+  }
+  10% {
+    opacity: 1;
+  }
+  22% {
+    transform: translateX(-38vw) translateY(-1px);
+  }
+  40% {
+    transform: translateX(-25vw) translateY(0);
+  }
+  58% {
+    transform: translateX(-14vw) translateY(-1px);
+  }
+  76% {
+    transform: translateX(-5vw) translateY(0);
+  }
+  90% {
+    transform: translateX(0) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes cat-yawn {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  35% {
+    transform: scaleY(1.025);
   }
 }
 

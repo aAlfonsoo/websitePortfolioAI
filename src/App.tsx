@@ -129,6 +129,9 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 }
 
 function App() {
+  const [booting, setBooting] = useState(true)
+  const [bootPhase, setBootPhase] = useState(0)
+  const [bootProgress, setBootProgress] = useState(6)
   const [isLight, setIsLight] = useState(
     () => window.localStorage.getItem('portfolio-theme') === 'light',
   )
@@ -137,6 +140,8 @@ function App() {
   const [isThinking, setIsThinking] = useState(false)
   const [speakingId, setSpeakingId] = useState<number | undefined>()
   const [typingTick, setTypingTick] = useState(0)
+  const [mascotBlink, setMascotBlink] = useState(false)
+  const [mascotYawning, setMascotYawning] = useState(false)
   const [mascotMood, setMascotMood] = useState<'idle' | 'happy' | 'curious'>(
     'idle',
   )
@@ -146,6 +151,59 @@ function App() {
   const replyTimer = useRef<number | undefined>(undefined)
   const typingTimer = useRef<number | undefined>(undefined)
   const moodTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (reduceMotion.matches) {
+      const timer = window.setTimeout(() => setBooting(false), 180)
+      return () => window.clearTimeout(timer)
+    }
+
+    const frame = window.setInterval(() => {
+      setBootPhase((phase) => (phase + 1) % 4)
+      setBootProgress((progress) => Math.min(progress + 13, 100))
+    }, 170)
+    const timer = window.setTimeout(() => setBooting(false), 2300)
+
+    return () => {
+      window.clearInterval(frame)
+      window.clearTimeout(timer)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let stopYawn: number | undefined
+    const playYawn = () => {
+      setMascotYawning(true)
+      stopYawn = window.setTimeout(() => setMascotYawning(false), 1300)
+    }
+
+    const firstYawn = window.setTimeout(playYawn, 90000)
+    const yawn = window.setInterval(playYawn, 90000)
+
+    return () => {
+      window.clearTimeout(firstYawn)
+      window.clearInterval(yawn)
+      window.clearTimeout(stopYawn)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let closeTimer: number | undefined
+    const blink = window.setInterval(() => {
+      setMascotBlink(true)
+      closeTimer = window.setTimeout(() => setMascotBlink(false), 85)
+    }, 8000)
+
+    return () => {
+      window.clearInterval(blink)
+      window.clearTimeout(closeTimer)
+    }
+  }, [])
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -196,6 +254,7 @@ function App() {
   )
 
   const react = (mood: 'happy' | 'curious') => {
+    setMascotYawning(false)
     window.clearTimeout(moodTimer.current)
     setMascotMood(mood)
     moodTimer.current = window.setTimeout(() => setMascotMood('idle'), 1100)
@@ -317,6 +376,7 @@ function App() {
       : mascotMood === 'happy'
         ? '( ^.^ )'
         : '( -.- )'
+  const latestChatCatFace = mascotBlink ? '( =.= )' : catFace
   const mascotArt = `  /\\_/\\\\
  ${catFace}
   > ^ <
@@ -324,7 +384,11 @@ function App() {
   /   \\`
 
   return (
-    <div className={`portfolio-app ${isLight ? 'is-light' : 'is-dark'}`}>
+    <div
+      className={`portfolio-app ${isLight ? 'is-light' : 'is-dark'} ${
+        booting ? 'is-initializing' : ''
+      }`}
+    >
       <main className="chat-shell">
         <header className="topbar">
           <div className="topbar__left">
@@ -375,13 +439,30 @@ function App() {
           {messages.length === 0 ? (
             <div className="welcome">
               <button
-                className={`mascot-button mascot-button--${isThinking ? 'thinking' : mascotMood}`}
+                className={`mascot-button mascot-button--${isThinking ? 'thinking' : mascotMood} ${booting ? 'mascot-button--booting' : mascotYawning ? 'mascot-button--yawn' : ''}`}
                 type="button"
                 aria-label="Give CatGPT a boop"
                 onClick={() => react('happy')}
               >
                 <pre className="mascot" aria-hidden="true">
-                  {mascotArt}
+                  {!booting && mascotMood === 'idle' && mascotYawning
+                      ? `  /\\_/\\\\
+ ( -O- )
+  > v <
+ /|___|\\
+  /   \\`
+                    : !booting && mascotBlink
+                    ? mascotArt.replace(/\( (-\.-|o\.o|\^\.\^) \)/, '( =.= )')
+                    : booting
+                    ? bootProgress === 100
+                      ? mascotArt
+                      : [
+                          `  /\\_/\\\\\n ( o.o )\n  > / <\n /|___|\\\n  /   \\`,
+                          `  /\\_/\\\\\n ( o.O )\n  >_  <\n /|___|\\\n   / \\`,
+                          `  /\\_/\\\\\n ( ^.^ )\n  >  _<\n /|___|\\\n  \\   /`,
+                          `  /\\_/\\\\\n ( -.- )\n  > ^ <\n /|___|\\\n  /   \\`,
+                        ][bootPhase]
+                    : mascotArt}
                 </pre>
                 <span
                   className="mascot__spark mascot__spark--left"
@@ -396,7 +477,28 @@ function App() {
                   ✧
                 </span>
               </button>
-              <p className="mascot__name">CatGPT - Angel's Purrsonal AI Assistant</p>
+              <p className="mascot__name">
+                {booting
+                  ? 'Loading...'
+                  : "CatGPT - Angel's Purrsonal AI Assistant"}
+              </p>
+              {booting && (
+                <div className="inline-boot" aria-live="polite">
+                  <div className="inline-boot__track">
+                    <span style={{ transform: `scaleX(${bootProgress / 100})` }} />
+                  </div>
+                  <span>
+                    {bootProgress < 35
+                      ? 'Mounting React interface'
+                      : bootProgress < 70
+                        ? 'Restoring local preferences'
+                        : bootProgress < 100
+                          ? 'Initializing chat engine'
+                          : 'Portfolio ready'}
+                    {' · '}{bootProgress}%
+                  </span>
+                </div>
+              )}
               <h2>What would you like to know about Angel?</h2>
               <p className="welcome__hint">
                 Ask anything about his Software Engineering experience, education, skills & expertise, and projects. I keep the useful stuff handy.
@@ -416,7 +518,9 @@ function App() {
                       <button
                         className={`message-cat ${
                           index === messages.length - 1
-                            ? `message-cat--${speakingId === message.id ? 'talking' : mascotMood}`
+                            ? `message-cat--${
+                                speakingId === message.id ? 'talking' : mascotMood
+                              }`
                             : 'message-cat--static'
                         }`}
                         type="button"
@@ -425,7 +529,7 @@ function App() {
                         onClick={() => react('happy')}
                       >
                         <pre aria-hidden="true">{`/\\_/\\
-${index === messages.length - 1 ? catFace : '( -.- )'}
+${index === messages.length - 1 ? latestChatCatFace : '( -.- )'}
  >ᴗ<`}</pre>
                       </button>
                     )}
@@ -447,7 +551,7 @@ ${index === messages.length - 1 ? catFace : '( -.- )'}
                       aria-label="CatGPT is thinking"
                     >
                       <pre aria-hidden="true">{`/\\_/\\
-${catFace}
+${latestChatCatFace}
  >ᴗ<`}</pre>
                     </button>
                   </div>
