@@ -2,12 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no"
+    />
     <meta
       name="description"
       content="A personal software engineering portfolio and AI-style project assistant."
     />
-    <title>John Doe | Software Engineer Portfolio</title>
+    <title>Angel | Software Engineer Portfolio</title>
+    <script>
+      const savedTheme = localStorage.getItem('portfolio-theme')
+      if (savedTheme === 'light') {
+        document.documentElement.dataset.theme = 'light'
+        document.querySelector('meta[name="theme-color"]').content = '#f3eedf'
+        document.documentElement.style.backgroundColor = '#f3eedf'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
