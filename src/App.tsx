@@ -132,9 +132,14 @@ function App() {
   const [booting, setBooting] = useState(true)
   const [bootPhase, setBootPhase] = useState(0)
   const [bootProgress, setBootProgress] = useState(6)
-  const [isLight, setIsLight] = useState(
-    () => window.localStorage.getItem('portfolio-theme') === 'light',
-  )
+  const [isLight, setIsLight] = useState(() => {
+    const savedTheme = window.localStorage.getItem('portfolio-theme')
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      return savedTheme === 'light'
+    }
+
+    return window.matchMedia('(prefers-color-scheme: light)').matches
+  })
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
   const [isThinking, setIsThinking] = useState(false)
@@ -235,7 +240,6 @@ function App() {
   }, [])
 
   useEffect(() => {
-    window.localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark')
     document.documentElement.style.colorScheme = isLight ? 'light' : 'dark'
     document.documentElement.dataset.theme = isLight ? 'light' : 'dark'
     document.body.dataset.theme = isLight ? 'light' : 'dark'
@@ -243,6 +247,19 @@ function App() {
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', isLight ? '#f3eedf' : '#000000')
   }, [isLight])
+
+  useEffect(() => {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: light)')
+    const followSystemTheme = (event: MediaQueryListEvent) => {
+      if (!window.localStorage.getItem('portfolio-theme')) {
+        setIsLight(event.matches)
+      }
+    }
+
+    systemTheme.addEventListener('change', followSystemTheme)
+    return () =>
+      systemTheme.removeEventListener('change', followSystemTheme)
+  }, [])
 
   useEffect(
     () => () => {
@@ -425,7 +442,16 @@ function App() {
               className="tool-button mode-button"
               type="button"
               aria-label={`Toggle ${isLight ? 'Dark' : 'Light'} Theme`}
-              onClick={() => setIsLight((light) => !light)}
+              onClick={() =>
+                setIsLight((light) => {
+                  const nextTheme = !light
+                  window.localStorage.setItem(
+                    'portfolio-theme',
+                    nextTheme ? 'light' : 'dark',
+                  )
+                  return nextTheme
+                })
+              }
             >
               <Icon name={isLight ? 'moon' : 'sun'} />
             </button>
